@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DRB Prices – Admin</title>
+<style>
+  :root{--bg:#f4f6f1;--card:#fff;--ink:#1f2a1f;--mut:#6b776b;--g:#2e7d32;--g2:#1b5e20;--line:#d9e0d3;--warn:#fff2cc}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu",Arial,sans-serif;padding:16px}
+  .wrap{max-width:560px;margin:0 auto;display:grid;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(30,60,30,.08)}
+  h1{margin:0 0 4px;font-size:21px} h2{margin:0 0 12px;font-size:17px}
+  p.sub{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+  label{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
+  input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  .hint{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.45}
+  button,.btn{display:inline-block;text-align:center;text-decoration:none;border:0;border-radius:10px;background:var(--g);color:#fff;
+    font-size:15px;font-weight:600;cursor:pointer;padding:11px 16px}
+  button.w{width:100%;margin-top:16px;padding:13px;font-size:16px}
+  button:hover:not(:disabled),.btn:hover{background:var(--g2)} button:disabled{opacity:.5;cursor:not-allowed}
+  .alt{background:#fff!important;color:var(--g2)!important;border:1px solid var(--g)}
+  .link{background:none!important;color:var(--g2)!important;padding:4px 0;font-weight:500;text-decoration:underline;font-size:14px}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:28px 14px;text-align:center;cursor:pointer;background:#fafcf8}
+  .drop.over{border-color:var(--g);background:#f1f8f1}
+  .drop b{display:block;font-size:16px;margin-bottom:4px}.drop span{color:var(--mut);font-size:13px}
+  .file{margin-top:10px;font-size:14px;color:var(--g2);font-weight:600;word-break:break-all}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.5}
+  .ok{background:#e8f5e9;color:#1b5e20}.err{background:#fdecea;color:#b71c1c}.wrn{background:var(--warn);color:#6b5200}
+  dl{margin:0;font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px} dt{color:var(--mut)} dd{margin:0;font-weight:600;word-break:break-word}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .rules{font-size:12.5px;color:var(--mut);margin-top:14px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div class="card" id="vLogin" hidden>
+    <h1>DRB Prices – Admin</h1>
+    <p class="sub">Log in to upload today's prices.</p>
+    <form id="fLogin">
+      <label for="lu">Username</label><input type="text" id="lu" autocomplete="username" autocapitalize="off" required>
+      <label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password" required>
+      <button class="w" id="bLogin">Log in</button>
+    </form>
+    <div id="mLogin"></div>
+  </div>
+
+  <!-- SETUP / CHANGE LOGIN -->
+  <div class="card" id="vSetup" hidden>
+    <h1 id="setupTitle">First-time setup</h1>
+    <p class="sub">Choose the username and password for this page. Your GitHub token is saved in the repository
+      <b>encrypted with this password</b>, so only someone with the password can upload. Use a long password
+      (at least 12 characters) that you do not use anywhere else.</p>
+    <form id="fSetup">
+      <label for="st">GitHub token</label><input type="password" id="st" autocomplete="off" required>
+      <div class="hint">The same fine-grained token as in the app's .env (only the drb-prices repository, Contents: Read and write).</div>
+      <label for="sr">Repository</label><input type="text" id="sr" autocapitalize="off" required placeholder="YOURNAME/drb-prices">
+      <label for="sb">Branch</label><input type="text" id="sb" autocapitalize="off" value="main" required>
+      <label for="su">New username</label><input type="text" id="su" autocomplete="username" autocapitalize="off" required>
+      <label for="sp">New password</label><input type="password" id="sp" autocomplete="new-password" minlength="12" required>
+      <label for="sp2">Repeat password</label><input type="password" id="sp2" autocomplete="new-password" required>
+      <button class="w" id="bSetup">Save login</button>
+      <button type="button" class="w alt" id="bSetupCancel" hidden>Cancel</button>
+    </form>
+    <div id="mSetup"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="vMain" hidden style="display:grid;gap:16px">
+    <div class="card">
+      <div class="top">
+        <div><h1>DRB Daily Prices</h1><p class="sub">Upload the price Excel. Customers who scan the QR see only the item names and rates.</p></div>
+        <button class="alt" id="bLogout">Log out</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Upload today's prices</h2>
+      <div class="drop" id="drop"><b>Tap to choose or drag &amp; drop</b><span>.xlsx file only</span>
+        <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+      <div class="file" id="fname"></div>
+      <div id="preview"></div>
+      <button class="w" id="bPublish" disabled>Publish to customers</button>
+      <div id="mPub"></div>
+      <div class="row" id="dlRow" hidden><button class="alt" id="bExcel">Download converted Excel</button></div>
+      <p class="rules">Rules: over 50 → +5 · 40–50 → +4 · 30–39 → +3 · 20–29 → +2 · below 20 → ×1.12 · rounded up to the next 0.5.
+        Files that already have a "Prices" / "MRB prices" column are not converted twice.</p>
+    </div>
+
+    <div class="card">
+      <h2>Currently published</h2>
+      <dl id="cur"><dt>Status</dt><dd>Loading…</dd></dl>
+      <div class="row"><a class="btn alt" id="aCustomer" target="_blank" rel="noopener">Open customer page</a></div>
+      <div class="row"><button class="link" id="bChange">Change username / password / token</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="xlsx.full.min.js"></script>
+<script src="convert.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SITE = new URL('../', location.href).href;           // the customer page (what the QR opens)
+const LOGIN_PATH = 'admin/login.json', PRICES_PATH = 'prices.json';
+const DEFAULT_TITLE = "Digi Rythu Bazaar – Today's Prices";
+const ITER = 600000;
+let session = null, result = null, chosenName = '';
+
+function note(id, cls, html){ $(id).innerHTML = html ? `<div class="msg ${cls}">${html}</div>` : ''; }
+function view(name){ ['vLogin','vSetup','vMain'].forEach(v => $(v).hidden = v !== name); }
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const dmy = iso => iso ? iso.split('-').reverse().join('-') : '';
+
+/* ---------- encryption of the token (PBKDF2-SHA256 600k + AES-GCM) ---------- */
+const b64e = bytes => { let s = ''; const b = new Uint8Array(bytes); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(user, pass, salt, iter){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(user.trim().toLowerCase() + '\n' + pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:iter}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function seal(user, pass, secret){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(user, pass, salt, ITER);
+  const data = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(secret)));
+  return {v:1, kdf:'PBKDF2-SHA256', iter:ITER, salt:b64e(salt), iv:b64e(iv), data:b64e(data)};
+}
+async function unseal(user, pass, box){
+  const key = await deriveKey(user, pass, b64d(box.salt), box.iter);
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(box.iv)}, key, b64d(box.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ---------- GitHub ---------- */
+async function gh(method, path, s, body){
+  const r = await fetch(`https://api.github.com/repos/${s.repo}${path}`, {
+    method, cache:'no-store',
+    headers:{'Authorization':'Bearer ' + s.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'},
+    body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  return {status:r.status, ok:r.ok, j};
+}
+async function putFile(s, path, text, message){
+  const cur = await gh('GET', `/contents/${path}?ref=${encodeURIComponent(s.branch)}&t=${Date.now()}`, s);
+  if (!cur.ok && cur.status !== 404) throw new Error(ghError(cur));
+  const body = {message, branch:s.branch, content:b64e(new TextEncoder().encode(text))};
+  if (cur.ok && cur.j.sha) body.sha = cur.j.sha;
+  const res = await gh('PUT', `/contents/${path}`, s, body);
+  if (!res.ok) throw new Error(ghError(res));
+}
+function ghError(r){
+  if (r.status === 401) return 'GitHub did not accept the token (it may have expired). Use "Change username / password / token" with a new token.';
+  if (r.status === 403 || r.status === 404) return `GitHub said ${r.status}: ${r.j.message || ''}. The token needs "Contents: Read and write" on this repository.`;
+  return `GitHub said ${r.status}: ${r.j.message || 'unknown error'}`;
+}
+async function loadJSON(url){
+  const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:'no-store'});
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ---------- login / setup ---------- */
+let loginBox = null;
+async function start(){
+  try{ loginBox = await loadJSON(new URL('login.json', location.href).href); }
+  catch(e){ view('vLogin'); note('mLogin','err','Could not reach the site. Check your internet connection and reload.'); return; }
+  const saved = sessionStorage.getItem('drb_session');
+  if (saved && loginBox){ session = JSON.parse(saved); return showMain(); }
+  if (!loginBox){ return showSetup(false); }
+  view('vLogin'); $('lu').focus();
+}
+function guessRepo(){
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (!m) return '';
+  const first = location.pathname.split('/').filter(Boolean)[0];
+  return first && first !== 'admin' ? `${m[1]}/${first}` : `${m[1]}/${m[1]}.github.io`;
+}
+function showSetup(change){
+  view('vSetup');
+  $('setupTitle').textContent = change ? 'Change login' : 'First-time setup';
+  $('bSetupCancel').hidden = !change;
+  $('sr').value = (session && session.repo) || guessRepo();
+  $('sb').value = (session && session.branch) || 'main';
+  $('st').value = (session && session.token) || '';
+  note('mSetup');
+}
+$('bSetupCancel').onclick = () => showMain();
+$('bChange').onclick = () => showSetup(true);
+
+$('fSetup').onsubmit = async ev => {
+  ev.preventDefault();
+  const s = {token:$('st').value.trim(), repo:$('sr').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''), branch:$('sb').value.trim() || 'main'};
+  const user = $('su').value.trim(), pass = $('sp').value;
+  if (pass !== $('sp2').value) return note('mSetup','err','The two passwords are not the same.');
+  if (pass.length < 12) return note('mSetup','err','Please use at least 12 characters for the password.');
+  $('bSetup').disabled = true; note('mSetup','ok','Checking the token with GitHub…');
+  try{
+    const repo = await gh('GET', '', s);
+    if (!repo.ok) throw new Error(ghError(repo));
+    if (repo.j.permissions && !repo.j.permissions.push) throw new Error('This token can read but not write the repository. Give it "Contents: Read and write".');
+    note('mSetup','ok','Encrypting and saving the login…');
+    await putFile(s, LOGIN_PATH, JSON.stringify(await seal(user, pass, s), null, 1), 'Update admin login (encrypted)');
+    session = s; sessionStorage.setItem('drb_session', JSON.stringify(s));
+    $('sp').value = $('sp2').value = $('st').value = '';
+    showMain();
+    note('mPub','ok','✅ Login saved. From now on, log in with this username and password on any phone or computer. It can take about a minute before the new login works on other devices.');
+  }catch(e){ note('mSetup','err','❌ ' + esc(e.message)); }
+  $('bSetup').disabled = false;
+};
+
+$('fLogin').onsubmit = async ev => {
+  ev.preventDefault();
+  $('bLogin').disabled = true; note('mLogin','ok','Checking…');
+  try{
+    session = await unseal($('lu').value, $('lp').value, loginBox);
+    sessionStorage.setItem('drb_session', JSON.stringify(session));
+    $('lp').value = ''; note('mLogin'); showMain();
+  }catch(e){
+    await new Promise(r => setTimeout(r, 1500));
+    note('mLogin','err','Wrong username or password.');
+  }
+  $('bLogin').disabled = false;
+};
+$('bLogout').onclick = () => { sessionStorage.removeItem('drb_session'); session = null; location.reload(); };
+
+/* ---------- main ---------- */
+let current = null;
+async function showMain(){
+  view('vMain'); $('vMain').style.display = 'grid';
+  $('aCustomer').href = SITE;
+  try{
+    current = await loadJSON(SITE + PRICES_PATH);
+    if (!current){ $('cur').innerHTML = '<dt>Status</dt><dd>Nothing published yet</dd>'; return; }
+    const n = current.sections.reduce((a, s) => a + s.items.length, 0);
+    $('cur').innerHTML = `<dt>Prices dated</dt><dd>${esc(current.date || '—')}</dd>` +
+      `<dt>Published at</dt><dd>${esc((current.version || '').replace('T',' '))}</dd>` +
+      `<dt>Items with rates</dt><dd>${n}</dd><dt>Customer page</dt><dd>${esc(SITE)}</dd>`;
+  }catch(e){ $('cur').innerHTML = '<dt>Status</dt><dd>Could not load (check internet)</dd>'; }
+}
+
+const drop = $('drop'), input = $('file');
+drop.onclick = () => input.click();
+input.onchange = () => pick(input.files[0]);
+['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', ev => pick(ev.dataTransfer.files[0]));
+
+async function pick(f){
+  if (!f) return;
+  result = null; $('bPublish').disabled = true; $('dlRow').hidden = true; note('mPub'); note('preview');
+  if (!f.name.toLowerCase().endsWith('.xlsx')) return note('preview','err','Please choose an .xlsx file.');
+  if (f.size > 10 * 1024 * 1024) return note('preview','err','File is too large (limit 10 MB).');
+  chosenName = f.name; $('fname').textContent = f.name;
+  try{
+    result = DRB.convert(XLSX, new Uint8Array(await f.arrayBuffer()));
+    const n = result.sections.reduce((a, s) => a + s.items.length, 0);
+    if (!n) throw new Error('No price rows were found in this file. Is it the right sheet?');
+    let html = `<div class="msg ok">Prices dated <b>${esc(result.sheetDate ? dmy(result.sheetDate) : 'not found in sheet')}</b> · ` +
+      (result.alreadyMrb ? 'file already had MRB prices (kept as is)' : `${result.converted} prices converted`) +
+      ` · <b>${n}</b> items with rates will be shown.</div>`;
+    if (result.sheetDate && result.sheetDate !== today())
+      html += `<div class="msg wrn">⚠️ This sheet is dated ${esc(dmy(result.sheetDate))}, but today is ${esc(dmy(today()))}.</div>`;
+    if (result.reviewRows.length)
+      html += `<div class="msg wrn">⚠️ Please check row(s) <b>${result.reviewRows.join(', ')}</b>: Excel had turned the original text into a date or large number, so the exact price can't be recovered.</div>`;
+    $('preview').innerHTML = html;
+    $('bPublish').disabled = false; $('dlRow').hidden = false;
+  }catch(e){ result = null; note('preview','err','❌ ' + esc(e.message)); }
+}
+
+$('bPublish').onclick = async () => {
+  if (!result || !session) return;
+  $('bPublish').disabled = true; $('bPublish').textContent = 'Publishing…'; note('mPub');
+  try{
+    const now = new Date(), pad = x => String(x).padStart(2,'0');
+    const version = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const payload = {title:(current && current.title) || DEFAULT_TITLE,
+      date: result.sheetDate ? dmy(result.sheetDate) : dmy(today()), version, sections: result.sections};
+    await putFile(session, PRICES_PATH, JSON.stringify(payload), `Update daily prices (${chosenName})`);
+    note('mPub','ok','✅ Published. Customers see the new prices in about 1 minute (pages already open update by themselves).');
+    current = payload; setTimeout(showMain, 1500);
+  }catch(e){ note('mPub','err','❌ Not published: ' + esc(e.message)); }
+  $('bPublish').disabled = false; $('bPublish').textContent = 'Publish to customers';
+};
+
+$('bExcel').onclick = () => {
+  if (!result) return;
+  const blob = new Blob([result.excel()], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `DRB_prices_${result.sheetDate || today()}.xlsx`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+start();
+</script>
+</body>
+</html>
